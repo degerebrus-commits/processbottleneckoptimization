@@ -1,0 +1,1340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LinkedIn Outreach Toolkit — Leak Plugger System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,400;0,500;1,400&family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:       #090B0E;
+  --s1:       #0F1318;
+  --s2:       #161B22;
+  --s3:       #1E252F;
+  --border:   #252D38;
+  --border2:  #2F3A47;
+  --text:     #E2DDD6;
+  --muted:    #6B7A8D;
+  --muted2:   #9AAAB8;
+  --accent:   #C8973A;
+  --accent2:  #1A9E78;
+  --red:      #D64F4F;
+  --blue:     #3A7EC8;
+  --mono:     'DM Mono', monospace;
+  --sans:     'DM Sans', sans-serif;
+  --display:  'Syne', sans-serif;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: 14px;
+  line-height: 1.6;
+  min-height: 100vh;
+}
+
+/* Subtle grid overlay */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(255,255,255,0.015) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.015) 1px, transparent 1px);
+  background-size: 60px 60px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.app { position: relative; z-index: 1; }
+
+/* ── Top nav ── */
+.topnav {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  padding: 0 32px;
+  border-bottom: 1px solid var(--border);
+  background: var(--s1);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  overflow-x: auto;
+}
+
+.nav-brand {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent);
+  white-space: nowrap;
+  padding-right: 28px;
+  border-right: 1px solid var(--border);
+  margin-right: 4px;
+  line-height: 52px;
+}
+
+.nav-tab {
+  padding: 0 20px;
+  line-height: 52px;
+  font-size: 13px;
+  color: var(--muted);
+  cursor: pointer;
+  white-space: nowrap;
+  border-bottom: 2px solid transparent;
+  transition: all 0.15s;
+  user-select: none;
+}
+
+.nav-tab:hover { color: var(--text); }
+.nav-tab.active { color: var(--text); border-bottom-color: var(--accent); }
+
+.nav-tab .tab-num {
+  font-family: var(--mono);
+  font-size: 9px;
+  color: var(--accent);
+  margin-right: 6px;
+  letter-spacing: 0.05em;
+}
+
+/* ── Personaliser bar ── */
+.personaliser {
+  background: var(--s2);
+  border-bottom: 1px solid var(--border);
+  padding: 12px 32px;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.pers-label {
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+  flex-shrink: 0;
+}
+
+.pers-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.pers-field label {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.pers-input {
+  background: var(--s3);
+  border: 1px solid var(--border2);
+  border-radius: 4px;
+  padding: 5px 10px;
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--text);
+  outline: none;
+  width: 140px;
+  transition: border-color 0.15s;
+}
+
+.pers-input:focus { border-color: var(--accent); }
+
+.pers-apply {
+  background: var(--accent);
+  border: none;
+  border-radius: 4px;
+  padding: 5px 14px;
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #000;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.pers-apply:hover { background: #D9A84A; }
+
+/* ── Panel ── */
+.panel { display: none; padding: 32px; max-width: 900px; margin: 0 auto; }
+.panel.active { display: block; animation: fadeIn 0.3s ease; }
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ── Panel header ── */
+.panel-header { margin-bottom: 32px; }
+
+.panel-eyebrow {
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.panel-eyebrow::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border2);
+}
+
+.panel-title {
+  font-family: var(--display);
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  margin-bottom: 8px;
+}
+
+.panel-desc {
+  font-size: 13px;
+  color: var(--muted2);
+  line-height: 1.6;
+  max-width: 600px;
+}
+
+/* ── Strategy card ── */
+.strategy-card {
+  background: var(--s2);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  border-radius: 0 8px 8px 0;
+  padding: 14px 18px;
+  margin-bottom: 28px;
+  font-size: 13px;
+  color: var(--muted2);
+  line-height: 1.6;
+}
+
+.strategy-card strong { color: var(--text); font-weight: 500; }
+
+/* ── Message card ── */
+.msg-card {
+  background: var(--s1);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  margin-bottom: 20px;
+  overflow: hidden;
+  transition: border-color 0.2s;
+}
+
+.msg-card:hover { border-color: var(--border2); }
+
+.msg-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 18px;
+  background: var(--s2);
+  border-bottom: 1px solid var(--border);
+  gap: 12px;
+}
+
+.msg-card-label {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+  flex: 1;
+}
+
+.msg-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 3px 8px;
+  border-radius: 3px;
+}
+
+.msg-tag.recommended { background: rgba(200,151,58,0.15); color: var(--accent); }
+.msg-tag.variant     { background: rgba(58,126,200,0.12); color: var(--blue); }
+.msg-tag.bold        { background: rgba(214,79,79,0.12); color: var(--red); }
+.msg-tag.soft        { background: rgba(26,158,120,0.12); color: var(--accent2); }
+
+.char-counter {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.char-counter.warn { color: var(--accent); }
+.char-counter.over { color: var(--red); }
+
+.msg-body {
+  padding: 18px 18px 0;
+}
+
+.msg-text {
+  font-family: var(--sans);
+  font-size: 13.5px;
+  color: var(--text);
+  line-height: 1.75;
+  white-space: pre-wrap;
+  word-break: break-word;
+  min-height: 60px;
+  outline: none;
+  border: none;
+  background: transparent;
+  width: 100%;
+  resize: none;
+  caret-color: var(--accent);
+  padding: 0;
+}
+
+.msg-text:focus { color: var(--text); }
+
+.msg-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 18px;
+  gap: 12px;
+}
+
+.msg-note {
+  font-size: 11.5px;
+  color: var(--muted);
+  line-height: 1.5;
+  font-style: italic;
+  flex: 1;
+}
+
+.copy-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 16px;
+  background: transparent;
+  border: 1px solid var(--border2);
+  border-radius: 5px;
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted2);
+  cursor: pointer;
+  transition: all 0.15s;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.copy-btn:hover { border-color: var(--accent); color: var(--accent); }
+.copy-btn.copied { border-color: var(--accent2); color: var(--accent2); }
+
+/* ── Sequence timeline ── */
+.sequence-wrap {
+  display: grid;
+  grid-template-columns: 40px 1fr;
+  gap: 0 16px;
+  margin-bottom: 20px;
+  position: relative;
+}
+
+.seq-spine {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 14px;
+}
+
+.seq-dot {
+  width: 12px; height: 12px;
+  border-radius: 50%;
+  background: var(--accent);
+  flex-shrink: 0;
+  position: relative;
+  z-index: 1;
+}
+
+.seq-line {
+  width: 1px;
+  flex: 1;
+  background: var(--border2);
+  margin-top: 4px;
+}
+
+.seq-step { padding-bottom: 8px; }
+
+.seq-timing {
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 4px;
+  padding-top: 12px;
+}
+
+/* ── Post card ── */
+.post-card {
+  background: var(--s1);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+  margin-bottom: 20px;
+}
+
+.post-card-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 18px;
+  background: var(--s2);
+  border-bottom: 1px solid var(--border);
+}
+
+.post-avatar {
+  width: 36px; height: 36px;
+  border-radius: 50%;
+  background: var(--s3);
+  border: 1px solid var(--border2);
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--mono);
+  font-size: 13px;
+  color: var(--accent);
+  flex-shrink: 0;
+}
+
+.post-author-name {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text);
+}
+
+.post-author-title {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.post-body {
+  padding: 18px;
+}
+
+.post-text {
+  font-size: 13.5px;
+  line-height: 1.75;
+  color: var(--text);
+  white-space: pre-wrap;
+  word-break: break-word;
+  outline: none;
+  border: none;
+  background: transparent;
+  width: 100%;
+  resize: none;
+  caret-color: var(--accent);
+  font-family: var(--sans);
+  padding: 0;
+}
+
+.post-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 18px;
+  border-top: 1px solid var(--border);
+  gap: 12px;
+}
+
+.post-stats {
+  display: flex;
+  gap: 16px;
+}
+
+.post-stat {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.stat-dot {
+  width: 5px; height: 5px;
+  border-radius: 50%;
+}
+
+/* ── Usage guide ── */
+.usage-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.usage-item {
+  background: var(--s2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 14px 16px;
+}
+
+.usage-item-label {
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 6px;
+}
+
+.usage-item-text {
+  font-size: 12.5px;
+  color: var(--muted2);
+  line-height: 1.55;
+}
+
+/* ── Section labels ── */
+.section-label {
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin: 28px 0 12px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.section-label::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+/* ── Do/Don't ── */
+.rules-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.rules-box {
+  background: var(--s2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 14px 16px;
+}
+
+.rules-box.do { border-top: 2px solid var(--accent2); }
+.rules-box.dont { border-top: 2px solid var(--red); }
+
+.rules-title {
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+}
+
+.rules-box.do .rules-title { color: var(--accent2); }
+.rules-box.dont .rules-title { color: var(--red); }
+
+.rule-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 5px 0;
+  font-size: 12px;
+  color: var(--muted2);
+  line-height: 1.5;
+  border-bottom: 1px solid var(--border);
+}
+
+.rule-item:last-child { border-bottom: none; }
+
+.rule-icon { flex-shrink: 0; font-size: 10px; margin-top: 2px; }
+.rules-box.do .rule-icon { color: var(--accent2); }
+.rules-box.dont .rule-icon { color: var(--red); }
+
+@media (max-width: 640px) {
+  .topnav { padding: 0 16px; }
+  .personaliser { padding: 12px 16px; }
+  .panel { padding: 20px 16px; }
+  .usage-grid, .rules-row { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- ── TOP NAV ── -->
+<nav class="topnav">
+  <div class="nav-brand">LinkedIn Outreach Kit</div>
+  <div class="nav-tab active" onclick="switchTab('connection')"><span class="tab-num">01</span>Connection Request</div>
+  <div class="nav-tab" onclick="switchTab('followup')"><span class="tab-num">02</span>First Follow-up</div>
+  <div class="nav-tab" onclick="switchTab('sequence')"><span class="tab-num">03</span>DM Sequence</div>
+  <div class="nav-tab" onclick="switchTab('post')"><span class="tab-num">04</span>Content Posts</div>
+</nav>
+
+<!-- ── PERSONALISER ── -->
+<div class="personaliser">
+  <span class="pers-label">Personalise</span>
+  <div class="pers-field">
+    <label>Your name</label>
+    <input class="pers-input" id="p-yourname" placeholder="e.g. Marcus" oninput="applyPersonalisation()">
+  </div>
+  <div class="pers-field">
+    <label>Coach name</label>
+    <input class="pers-input" id="p-coachname" placeholder="e.g. Sarah" oninput="applyPersonalisation()">
+  </div>
+  <div class="pers-field">
+    <label>Their niche</label>
+    <input class="pers-input" id="p-niche" placeholder="e.g. mindset coaches" oninput="applyPersonalisation()">
+  </div>
+  <div class="pers-field">
+    <label>Leak observed ($)</label>
+    <input class="pers-input" id="p-leak" placeholder="e.g. 3,200" oninput="applyPersonalisation()">
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════════
+  TAB 1 — CONNECTION REQUEST
+══════════════════════════════════════════════════════════════════ -->
+<div class="panel active" id="panel-connection">
+  <div class="panel-header">
+    <div class="panel-eyebrow">Format 01 — Cold outreach</div>
+    <div class="panel-title">Connection Request Note</div>
+    <div class="panel-desc">Sent with a connection request. LinkedIn limits this to 300 characters. The goal is not to sell — it is to earn the accept. One observation, no pitch, no link.</div>
+  </div>
+
+  <div class="strategy-card">
+    <strong>The diagnostician frame:</strong> You are not reaching out because you have something to sell. You are reaching out because you noticed something specific about how they operate. That specificity is what separates you from every other consultant in their inbox. The fastest way to earn a reply is to demonstrate that you have already done work before contacting them.
+  </div>
+
+  <div class="section-label">Variant A — Observation-led (recommended)</div>
+
+  <div class="msg-card">
+    <div class="msg-card-head">
+      <div class="msg-card-label">Connection note · Variant A</div>
+      <span class="msg-tag recommended">Recommended</span>
+      <span class="char-counter" id="cc-conn-a">0 / 300</span>
+    </div>
+    <div class="msg-body">
+      <textarea class="msg-text" id="msg-conn-a" rows="4" oninput="countChars('msg-conn-a','cc-conn-a',300)">Hi [CoachName] — I work with [Niche] to identify where their intake pipeline is losing revenue before it reaches a discovery call. Noticed you're active on content. Worth a quick conversation — no pitch, just a diagnostic question. — [YourName]</textarea>
+    </div>
+    <div class="msg-footer">
+      <div class="msg-note">Under 300 chars. Specific to their work. Ends with a soft ask, not a link.</div>
+      <button class="copy-btn" onclick="copyMsg('msg-conn-a', this)">
+        <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><rect x="4" y="4" width="7" height="7" rx="1" stroke="currentColor" stroke-width="1.2"/><path d="M8 4V2a1 1 0 00-1-1H2a1 1 0 00-1 1v5a1 1 0 001 1h2" stroke="currentColor" stroke-width="1.2"/></svg>
+        Copy
+      </button>
+    </div>
+  </div>
+
+  <div class="section-label">Variant B — Question-led</div>
+
+  <div class="msg-card">
+    <div class="msg-card-head">
+      <div class="msg-card-label">Connection note · Variant B</div>
+      <span class="msg-tag variant">Variant</span>
+      <span class="char-counter" id="cc-conn-b">0 / 300</span>
+    </div>
+    <div class="msg-body">
+      <textarea class="msg-text" id="msg-conn-b" rows="4" oninput="countChars('msg-conn-b','cc-conn-b',300)">Hi [CoachName] — quick question before I connect: do you track what percentage of your monthly inquiries actually make it to a paid client? Most coaches I work with don't — and the gap is usually where the money is. — [YourName]</textarea>
+    </div>
+    <div class="msg-footer">
+      <div class="msg-note">Opens with a diagnostic question. Creates immediate curiosity about their own numbers.</div>
+      <button class="copy-btn" onclick="copyMsg('msg-conn-b', this)">
+        <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><rect x="4" y="4" width="7" height="7" rx="1" stroke="currentColor" stroke-width="1.2"/><path d="M8 4V2a1 1 0 00-1-1H2a1 1 0 00-1 1v5a1 1 0 001 1h2" stroke="currentColor" stroke-width="1.2"/></svg>
+        Copy
+      </button>
+    </div>
+  </div>
+
+  <div class="section-label">Variant C — Direct observation (for coaches with visible content)</div>
+
+  <div class="msg-card">
+    <div class="msg-card-head">
+      <div class="msg-card-label">Connection note · Variant C</div>
+      <span class="msg-tag soft">Specific</span>
+      <span class="char-counter" id="cc-conn-c">0 / 300</span>
+    </div>
+    <div class="msg-body">
+      <textarea class="msg-text" id="msg-conn-c" rows="4" oninput="countChars('msg-conn-c','cc-conn-c',300)">Hi [CoachName] — saw your post about [their recent topic]. You're clearly generating interest. The question I'd ask is: what percentage of that interest turns into booked calls? Happy to share what I see in [Niche] if you're curious. — [YourName]</textarea>
+    </div>
+    <div class="msg-footer">
+      <div class="msg-note">Requires you to reference a specific post. Highest response rate when done right. Never fake the specificity.</div>
+      <button class="copy-btn" onclick="copyMsg('msg-conn-c', this)">
+        <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><rect x="4" y="4" width="7" height="7" rx="1" stroke="currentColor" stroke-width="1.2"/><path d="M8 4V2a1 1 0 00-1-1H2a1 1 0 00-1 1h2" stroke="currentColor" stroke-width="1.2"/></svg>
+        Copy
+      </button>
+    </div>
+  </div>
+
+  <div class="section-label">Rules for the connection note</div>
+  <div class="rules-row">
+    <div class="rules-box do">
+      <div class="rules-title">Do</div>
+      <div class="rule-item"><span class="rule-icon">✓</span>Stay under 300 characters — anything longer is cut off</div>
+      <div class="rule-item"><span class="rule-icon">✓</span>Name their niche or something specific you observed</div>
+      <div class="rule-item"><span class="rule-icon">✓</span>End with your name — it humanises the message</div>
+      <div class="rule-item"><span class="rule-icon">✓</span>Make them curious about their own numbers</div>
+      <div class="rule-item"><span class="rule-icon">✓</span>Ask for a conversation, not a call or a link click</div>
+    </div>
+    <div class="rules-box dont">
+      <div class="rules-title">Never</div>
+      <div class="rule-item"><span class="rule-icon">✕</span>Include a link — LinkedIn penalises it and it screams spam</div>
+      <div class="rule-item"><span class="rule-icon">✕</span>Open with "I help coaches..." — they hear this 10× a day</div>
+      <div class="rule-item"><span class="rule-icon">✕</span>Use "I came across your profile" — non-specific, ignored</div>
+      <div class="rule-item"><span class="rule-icon">✕</span>Pitch anything in the connection note</div>
+      <div class="rule-item"><span class="rule-icon">✕</span>Ask for a call — too fast, too much, converts poorly</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════════
+  TAB 2 — FIRST FOLLOW-UP
+══════════════════════════════════════════════════════════════════ -->
+<div class="panel" id="panel-followup">
+  <div class="panel-header">
+    <div class="panel-eyebrow">Format 02 — After they accept</div>
+    <div class="panel-title">First Follow-up Message</div>
+    <div class="panel-desc">Sent within 24 hours of connection accepted. This is where most consultants ruin a warm lead by immediately pitching. Your job here is to deliver value first — a single insight, observation, or question that makes them think. No ask until they respond.</div>
+  </div>
+
+  <div class="strategy-card">
+    <strong>The rule:</strong> They accepted your connection. That is permission to continue the conversation — not permission to pitch. The follow-up earns the right to ask a diagnostic question by demonstrating that you already understand their world. The pre-audit form link does not appear until Touch 2 of the DM sequence. This message plants the seed.
+  </div>
+
+  <div class="section-label">Variant A — The benchmark reveal (recommended)</div>
+
+  <div class="msg-card">
+    <div class="msg-card-head">
+      <div class="msg-card-label">Follow-up · Variant A</div>
+      <span class="msg-tag recommended">Highest response rate</span>
+      <span class="char-counter" id="cc-fu-a">0 / 1900</span>
+    </div>
+    <div class="msg-body">
+      <textarea class="msg-text" id="msg-fu-a" rows="10" oninput="countChars('msg-fu-a','cc-fu-a',1900)">Hey [CoachName] — thanks for connecting.
+
+I'll get straight to the point rather than warming you up with pleasantries.
+
+I work specifically with [Niche] on one problem: the gap between how many inquiries they receive and how many become paying clients.
+
+The average coach I audit is converting about 4% of their traffic into inquiries — which is actually healthy. The leak isn't at the top. It's in three specific stages downstream: scheduling, qualification, and onboarding.
+
+Most coaches don't track this. They know they're busy. They don't know which part of busy is costing them money.
+
+One question: do you know your discovery call show-up rate off the top of your head?
+
+Not asking for a meeting — just curious whether this is something you track.</textarea>
+    </div>
+    <div class="msg-footer">
+      <div class="msg-note">Ends with a single diagnostic question. They either know the answer (engaged) or don't (immediately proving your point).</div>
+      <button class="copy-btn" onclick="copyMsg('msg-fu-a', this)">
+        <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><rect x="4" y="4" width="7" height="7" rx="1" stroke="currentColor" stroke-width="1.2"/><path d="M8 4V2a1 1 0 00-1-1H2a1 1 0 00-1 1h2" stroke="currentColor" stroke-width="1.2"/></svg>
+        Copy
+      </button>
+    </div>
+  </div>
+
+  <div class="section-label">Variant B — The admin drain angle</div>
+
+  <div class="msg-card">
+    <div class="msg-card-head">
+      <div class="msg-card-label">Follow-up · Variant B</div>
+      <span class="msg-tag variant">Admin drain angle</span>
+      <span class="char-counter" id="cc-fu-b">0 / 1900</span>
+    </div>
+    <div class="msg-body">
+      <textarea class="msg-text" id="msg-fu-b" rows="10" oninput="countChars('msg-fu-b','cc-fu-b',1900)">Hey [CoachName] — appreciate the connection.
+
+Quick thing I've noticed auditing [Niche] pipelines — the coaches who feel perpetually busy but can't quite explain why tend to have the same issue:
+
+They're spending 8–12 hours a week on things that could be automated. Scheduling back-and-forth, manual follow-ups, sending contracts, chasing payments.
+
+At $200–$300/hr (the typical effective rate for a coach at their level), that's $6,000–$8,000/month in capacity going to admin instead of clients.
+
+The frustrating part is none of it requires custom software. It's all fixable with tools that already exist.
+
+Out of curiosity — what does your week look like in terms of non-coaching tasks? Rough number.</textarea>
+    </div>
+    <div class="msg-footer">
+      <div class="msg-note">Use when the coach's content suggests they're stretched thin or posting about "hustle." Targets the admin drain pain point directly.</div>
+      <button class="copy-btn" onclick="copyMsg('msg-fu-b', this)">
+        <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><rect x="4" y="4" width="7" height="7" rx="1" stroke="currentColor" stroke-width="1.2"/><path d="M8 4V2a1 1 0 00-1-1H2a1 1 0 00-1 1h2" stroke="currentColor" stroke-width="1.2"/></svg>
+        Copy
+      </button>
+    </div>
+  </div>
+
+  <div class="section-label">Variant C — The ghost client angle</div>
+
+  <div class="msg-card">
+    <div class="msg-card-head">
+      <div class="msg-card-label">Follow-up · Variant C</div>
+      <span class="msg-tag bold">Onboarding angle</span>
+      <span class="char-counter" id="cc-fu-c">0 / 1900</span>
+    </div>
+    <div class="msg-body">
+      <textarea class="msg-text" id="msg-fu-c" rows="10" oninput="countChars('msg-fu-c','cc-fu-c',1900)">Hey [CoachName] — good to connect.
+
+Something I see repeatedly when auditing [Niche] operations: the most expensive problem isn't getting leads. It's what happens after someone says yes on a call.
+
+The average time between a verbal yes and payment cleared — for coaches without an automated onboarding flow — is 2 to 4 days. During that window, roughly 15% of verbal yeses go quiet before they complete the contract and payment.
+
+On a $3,000 program with 2 new clients a month, that's potentially $9,000 a quarter disappearing after the hard work of the sale is already done.
+
+Has that ever happened to you — a yes that just didn't turn into a signed client?</textarea>
+    </div>
+    <div class="msg-footer">
+      <div class="msg-note">Use for coaches posting about their close rate or sales process. The ghost client story is visceral — almost every coach has experienced it.</div>
+      <button class="copy-btn" onclick="copyMsg('msg-fu-c', this)">
+        <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><rect x="4" y="4" width="7" height="7" rx="1" stroke="currentColor" stroke-width="1.2"/><path d="M8 4V2a1 1 0 00-1-1H2a1 1 0 00-1 1h2" stroke="currentColor" stroke-width="1.2"/></svg>
+        Copy
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════════
+  TAB 3 — DM SEQUENCE
+══════════════════════════════════════════════════════════════════ -->
+<div class="panel" id="panel-sequence">
+  <div class="panel-header">
+    <div class="panel-eyebrow">Format 03 — Full sequence</div>
+    <div class="panel-title">3-Touch DM Sequence</div>
+    <div class="panel-desc">The complete conversation arc from first contact to pre-audit form sent. Each touch has a specific job. The pre-audit form appears at Touch 2 — only after they have engaged with your diagnostic question. The conversation ask comes at Touch 3.</div>
+  </div>
+
+  <div class="strategy-card">
+    <strong>Sequence logic:</strong> Touch 1 is the follow-up message (see Tab 02 — use whichever variant matches their pain signal). Touch 2 fires when they reply to your diagnostic question. Touch 3 fires 3–5 days after Touch 2 if they engaged but did not book. This sequence converts a cold connection into a pre-audit form completion in under 2 weeks.
+  </div>
+
+  <!-- Touch 1 -->
+  <div class="sequence-wrap">
+    <div class="seq-spine"><div class="seq-dot"></div><div class="seq-line"></div></div>
+    <div class="seq-step">
+      <div class="seq-timing">Touch 1 — Within 24 hrs of connection accepted</div>
+      <div class="msg-card">
+        <div class="msg-card-head">
+          <div class="msg-card-label">Touch 1 — Open with a diagnostic question</div>
+          <span class="msg-tag recommended">See Tab 02</span>
+        </div>
+        <div class="msg-body">
+          <div style="padding:12px 0;font-size:13px;color:var(--muted2);font-style:italic;">Use one of the three follow-up variants from Tab 02. Choose the variant that matches their strongest visible pain signal from their LinkedIn content. The goal is a single reply.</div>
+        </div>
+        <div class="msg-footer">
+          <div class="msg-note">End with a question they can answer in one sentence. Never ask two questions in the same message.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Touch 2 -->
+  <div class="sequence-wrap">
+    <div class="seq-spine"><div class="seq-dot" style="background:var(--accent2)"></div><div class="seq-line"></div></div>
+    <div class="seq-step">
+      <div class="seq-timing">Touch 2 — After they reply to Touch 1</div>
+      <div class="msg-card">
+        <div class="msg-card-head">
+          <div class="msg-card-label">Touch 2 — The insight + the pre-audit offer</div>
+          <span class="msg-tag soft">Pre-audit introduced here</span>
+          <span class="char-counter" id="cc-t2">0 / 1900</span>
+        </div>
+        <div class="msg-body">
+          <textarea class="msg-text" id="msg-t2" rows="14" oninput="countChars('msg-t2','cc-t2',1900)">Thanks for sharing that — that's actually a really common pattern with [Niche].
+
+Here's what the data typically shows: coaches at your stage are losing revenue at one of three specific stages — scheduling (no-shows and back-and-forth), qualification (bad-fit leads making it to calls), or onboarding (verbal yeses ghosting before payment clears).
+
+The frustrating part is that most coaches know something is leaking. They just don't know which stage is the binding constraint — so they try to fix everything at once, which fixes nothing.
+
+I've built a short pre-audit for this. It takes about 4 minutes, calculates your estimated monthly leak from your own numbers, and identifies which of the three stages is your primary bottleneck.
+
+No call, no obligation — just a diagnostic you can run yourself.
+
+Worth trying? [PRE-AUDIT LINK]</textarea>
+        </div>
+        <div class="msg-footer">
+          <div class="msg-note">This is the only message in the sequence that contains a link. It is earned — they have already replied, which means they are engaged. Replace [PRE-AUDIT LINK] with your hosted pre-audit URL.</div>
+          <button class="copy-btn" onclick="copyMsg('msg-t2', this)">
+            <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><rect x="4" y="4" width="7" height="7" rx="1" stroke="currentColor" stroke-width="1.2"/><path d="M8 4V2a1 1 0 00-1-1H2a1 1 0 00-1 1h2" stroke="currentColor" stroke-width="1.2"/></svg>
+            Copy
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Touch 3 -->
+  <div class="sequence-wrap">
+    <div class="seq-spine"><div class="seq-dot" style="background:var(--blue)"></div></div>
+    <div class="seq-step">
+      <div class="seq-timing">Touch 3 — 3 to 5 days after Touch 2 (if no booking yet)</div>
+      <div class="msg-card">
+        <div class="msg-card-head">
+          <div class="msg-card-label">Touch 3 — The soft conversation close</div>
+          <span class="msg-tag variant">Conversation ask</span>
+          <span class="char-counter" id="cc-t3">0 / 1900</span>
+        </div>
+        <div class="msg-body">
+          <textarea class="msg-text" id="msg-t3" rows="10" oninput="countChars('msg-t3','cc-t3',1900)">Hey [CoachName] — just checking the audit link landed okay (sometimes these get buried).
+
+If you did run it and it surfaced something interesting — I'm happy to spend 20 minutes walking through what the numbers mean for your specific setup. No pitch, just a look at the constraint together.
+
+If the timing isn't right, no problem at all. I'll leave it with you.
+
+Either way — the free audit link is here if you want to revisit it: [PRE-AUDIT LINK]</textarea>
+        </div>
+        <div class="msg-footer">
+          <div class="msg-note">Short. No pressure. Gives them an easy yes (20 minutes, not a "discovery call"). The phrase "no pitch" is doing heavy lifting here — use it exactly as written.</div>
+          <button class="copy-btn" onclick="copyMsg('msg-t3', this)">
+            <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><rect x="4" y="4" width="7" height="7" rx="1" stroke="currentColor" stroke-width="1.2"/><path d="M8 4V2a1 1 0 00-1-1H2a1 1 0 00-1 1h2" stroke="currentColor" stroke-width="1.2"/></svg>
+            Copy
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-label">Sequence decision tree</div>
+  <div class="usage-grid">
+    <div class="usage-item">
+      <div class="usage-item-label">They reply to Touch 1 with their number</div>
+      <div class="usage-item-text">Good — they are self-aware. Respond with the Touch 2 insight that relates to what they shared. If their show rate is low, lead with the scheduling angle. If their close rate is low, lead with the qualification angle.</div>
+    </div>
+    <div class="usage-item">
+      <div class="usage-item-label">They reply "I don't track that"</div>
+      <div class="usage-item-text">Even better. That is the proof of concept for the audit. Respond: "That's actually the most common answer — and it's usually where the money is. I built something for exactly this." Then send Touch 2.</div>
+    </div>
+    <div class="usage-item">
+      <div class="usage-item-label">They ask "what do you do exactly?"</div>
+      <div class="usage-item-text">Do not send a services page. Reply: "I identify the single biggest bottleneck in a coach's intake pipeline and implement the fix — usually in under 2 weeks. I can show you what that looks like for your numbers specifically." Then offer the audit.</div>
+    </div>
+    <div class="usage-item">
+      <div class="usage-item-label">No reply after Touch 3</div>
+      <div class="usage-item-text">Stop the sequence. Do not send a fourth message. Move them to your content audience — they will see your posts. Some will re-engage weeks later. A fourth DM converts the conversation from outreach to spam.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════════
+  TAB 4 — CONTENT POSTS
+══════════════════════════════════════════════════════════════════ -->
+<div class="panel" id="panel-post">
+  <div class="panel-header">
+    <div class="panel-eyebrow">Format 04 — Inbound engine</div>
+    <div class="panel-title">LinkedIn Content Posts</div>
+    <div class="panel-desc">Five post templates across different formats — diagnostic story, contrarian take, data observation, client pattern, and bottleneck reveal. Each is designed to attract inbound from coaches who recognise their own problem in your post and reach out. The pre-audit link appears in the comments, not the post body.</div>
+  </div>
+
+  <div class="strategy-card">
+    <strong>Content strategy:</strong> You are not posting to get likes. You are posting to make the right coaches self-identify. Every post should describe a symptom they feel, give it a name they have never heard, and make them wonder which stage is their problem. That curiosity drives inbound. Post 3× per week for 6 weeks before evaluating results.
+  </div>
+
+  <!-- Post 1 -->
+  <div class="section-label">Post 1 — The diagnostic story (hook-driven)</div>
+  <div class="post-card">
+    <div class="post-card-head">
+      <div class="post-avatar" id="av1">Y</div>
+      <div>
+        <div class="post-author-name" id="post-author-name">Your Name</div>
+        <div class="post-author-title">Business Process Optimisation · Coaching Pipeline Consultant</div>
+      </div>
+    </div>
+    <div class="post-body">
+      <textarea class="post-text" id="post-1" rows="18" oninput="countChars('post-1','cc-p1',3000)">I audited a coach last month doing $12,000/month.
+
+She had 1,100 website visitors. 44 inquiries. Good numbers.
+
+She was converting 4% — above average.
+
+But she was working 60-hour weeks and taking home less than she expected.
+
+So I ran her numbers through three gates.
+
+Gate 1 — Scheduling: 28% no-show rate. She was losing 7 potential calls a month to ghosts.
+
+Gate 2 — Qualification: No pre-call filter. 40% of her calls were people who couldn't afford her program.
+
+Gate 3 — Onboarding: Average time from verbal yes to payment: 4.1 days. Two clients had ghosted in the previous quarter after saying yes.
+
+Total estimated monthly leak: $4,800.
+
+Her marketing wasn't the problem.
+Her pipeline was.
+
+We fixed Gate 1 first (Theory of Constraints — fix the binding constraint, nothing else).
+
+Within 30 days her show rate went from 72% to 89%.
+
+She didn't change her offer, her price, or her content strategy.
+
+She changed the three automations between her inbox and her bank account.
+
+——
+
+If you know your inquiry rate but not your show rate, you're probably looking at the wrong number.
+
+Drop a 🔍 in the comments if you want the free pipeline audit — I'll share the link.</textarea>
+    </div>
+    <div class="post-footer">
+      <div class="post-stats">
+        <div class="post-stat"><span class="stat-dot" style="background:var(--accent2)"></span>Strong hook — specific numbers</div>
+        <div class="post-stat"><span class="stat-dot" style="background:var(--accent)"></span>TOC framework visible</div>
+        <div class="post-stat"><span class="stat-dot" style="background:var(--blue)"></span><span id="cc-p1">0</span> / 3000</div>
+      </div>
+      <button class="copy-btn" onclick="copyMsg('post-1', this)">
+        <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><rect x="4" y="4" width="7" height="7" rx="1" stroke="currentColor" stroke-width="1.2"/><path d="M8 4V2a1 1 0 00-1-1H2a1 1 0 00-1 1h2" stroke="currentColor" stroke-width="1.2"/></svg>
+        Copy
+      </button>
+    </div>
+  </div>
+
+  <!-- Post 2 -->
+  <div class="section-label">Post 2 — The contrarian take</div>
+  <div class="post-card">
+    <div class="post-card-head">
+      <div class="post-avatar">Y</div>
+      <div>
+        <div class="post-author-name">Your Name</div>
+        <div class="post-author-title">Business Process Optimisation · Coaching Pipeline Consultant</div>
+      </div>
+    </div>
+    <div class="post-body">
+      <textarea class="post-text" id="post-2" rows="18" oninput="countChars('post-2','cc-p2',3000)">Unpopular opinion: most coaches don't have a lead generation problem.
+
+They have a lead handling problem.
+
+Here's what I mean.
+
+The average high-ticket coach converts 3–5% of their website visitors into inquiries.
+
+That's healthy.
+
+But then:
+
+— 25% of booked calls don't show up
+— 40% of calls are with people who can't afford the program
+— 15% of verbal yeses disappear before payment clears
+
+By the time you do the maths, a coach with 40 inquiries a month might be closing 3 or 4 clients instead of 8 or 10.
+
+Not because their marketing is weak.
+Because their pipeline leaks.
+
+The leak isn't loud. It doesn't look like failure.
+It looks like "I'm busy but my results don't match my effort."
+
+That's the most common thing I hear from coaches before an audit.
+
+Every single one of those leaks is fixable with existing tools in under 2 weeks.
+
+None of it requires a rebrand, a new offer, or a different content strategy.
+
+Just three automations in the right place.
+
+——
+
+Curious which stage is leaking in your pipeline?
+
+I'll drop the free diagnostic tool in the comments.</textarea>
+    </div>
+    <div class="post-footer">
+      <div class="post-stats">
+        <div class="post-stat"><span class="stat-dot" style="background:var(--accent2)"></span>Challenges a common belief</div>
+        <div class="post-stat"><span class="stat-dot" style="background:var(--accent)"></span>Validates their effort</div>
+        <div class="post-stat"><span class="stat-dot" style="background:var(--blue)"></span><span id="cc-p2">0</span> / 3000</div>
+      </div>
+      <button class="copy-btn" onclick="copyMsg('post-2', this)">
+        <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><rect x="4" y="4" width="7" height="7" rx="1" stroke="currentColor" stroke-width="1.2"/><path d="M8 4V2a1 1 0 00-1-1H2a1 1 0 00-1 1h2" stroke="currentColor" stroke-width="1.2"/></svg>
+        Copy
+      </button>
+    </div>
+  </div>
+
+  <!-- Post 3 -->
+  <div class="section-label">Post 3 — The symptom list (high-share format)</div>
+  <div class="post-card">
+    <div class="post-card-head">
+      <div class="post-avatar">Y</div>
+      <div>
+        <div class="post-author-name">Your Name</div>
+        <div class="post-author-title">Business Process Optimisation · Coaching Pipeline Consultant</div>
+      </div>
+    </div>
+    <div class="post-body">
+      <textarea class="post-text" id="post-3" rows="22" oninput="countChars('post-3','cc-p3',3000)">Signs your coaching pipeline is leaking (and you haven't noticed yet):
+
+→ You're generating leads but the bank account doesn't match the effort.
+
+→ You spend more than 2 hours a week just getting calls on your calendar.
+
+→ People book calls and then don't show up — with no automated recovery in place.
+
+→ You've been on a call 20 minutes before realising this person can't afford your program.
+
+→ Someone said yes, you celebrated — and then they went quiet before signing or paying.
+
+→ You don't know your show rate, your close rate, or your time-to-payment off the top of your head.
+
+→ If your lead volume doubled tomorrow, the first thing that would break is your inbox.
+
+→ Your onboarding involves manually sending a PDF and waiting for a reply.
+
+If three or more of these are true, the problem isn't your marketing.
+
+It's the three stages between inquiry and paid client.
+
+And all three are fixable.
+
+——
+
+I've built a free 4-minute pipeline audit that identifies which stage is your binding constraint and calculates the monthly revenue impact.
+
+Drop "audit" in the comments and I'll send you the link directly.</textarea>
+    </div>
+    <div class="post-footer">
+      <div class="post-stats">
+        <div class="post-stat"><span class="stat-dot" style="background:var(--accent2)"></span>Self-diagnosis format — high saves</div>
+        <div class="post-stat"><span class="stat-dot" style="background:var(--accent)"></span>Each line is a pain point</div>
+        <div class="post-stat"><span class="stat-dot" style="background:var(--blue)"></span><span id="cc-p3">0</span> / 3000</div>
+      </div>
+      <button class="copy-btn" onclick="copyMsg('post-3', this)">
+        <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><rect x="4" y="4" width="7" height="7" rx="1" stroke="currentColor" stroke-width="1.2"/><path d="M8 4V2a1 1 0 00-1-1H2a1 1 0 00-1 1h2" stroke="currentColor" stroke-width="1.2"/></svg>
+        Copy
+      </button>
+    </div>
+  </div>
+
+  <!-- Post 4 -->
+  <div class="section-label">Post 4 — The bottleneck framework (authority post)</div>
+  <div class="post-card">
+    <div class="post-card-head">
+      <div class="post-avatar">Y</div>
+      <div>
+        <div class="post-author-name">Your Name</div>
+        <div class="post-author-title">Business Process Optimisation · Coaching Pipeline Consultant</div>
+      </div>
+    </div>
+    <div class="post-body">
+      <textarea class="post-text" id="post-4" rows="22" oninput="countChars('post-4','cc-p4',3000)">There's a business theory called the Theory of Constraints.
+
+The core idea: every system has exactly one bottleneck. Fix anything else and the system doesn't improve. Fix the bottleneck and everything downstream opens up.
+
+I apply it to coaching pipelines.
+
+Every coach I audit has the same three potential bottlenecks:
+
+GATE 1 — SCHEDULING
+The inquiry made it in. But the call never happened.
+Cause: back-and-forth booking, no automated reminders, no recovery when they ghost.
+Symptom: "My no-show rate is high but I don't know what to do about it."
+
+GATE 2 — QUALIFICATION
+The call happened. But it was a waste of time.
+Cause: no pre-call filter. Anyone can book. Most shouldn't.
+Symptom: "I spend half my calls talking to people who can't afford me."
+
+GATE 3 — ONBOARDING
+The sale happened. But the money didn't arrive.
+Cause: manual contract, manual payment, 3-day cooling-off window.
+Symptom: "Someone said yes last month and then just... disappeared."
+
+The TOC rule: fix the highest-scoring gate first. Nothing else.
+
+Fixing Gate 2 before Gate 1 is fixed means you're qualifying more leads who still won't show up.
+Fixing Gate 3 before Gate 2 is fixed means you're streamlining the onboarding of leads who weren't a good fit anyway.
+
+One gate. One fix. In order.
+
+——
+
+Which gate sounds most familiar to you?</textarea>
+    </div>
+    <div class="post-footer">
+      <div class="post-stats">
+        <div class="post-stat"><span class="stat-dot" style="background:var(--accent2)"></span>Teaches the framework publicly</div>
+        <div class="post-stat"><span class="stat-dot" style="background:var(--accent)"></span>Positions you as the diagnostician</div>
+        <div class="post-stat"><span class="stat-dot" style="background:var(--blue)"></span><span id="cc-p4">0</span> / 3000</div>
+      </div>
+      <button class="copy-btn" onclick="copyMsg('post-4', this)">
+        <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><rect x="4" y="4" width="7" height="7" rx="1" stroke="currentColor" stroke-width="1.2"/><path d="M8 4V2a1 1 0 00-1-1H2a1 1 0 00-1 1h2" stroke="currentColor" stroke-width="1.2"/></svg>
+        Copy
+      </button>
+    </div>
+  </div>
+
+  <!-- Post 5 -->
+  <div class="section-label">Post 5 — The calculator post (highest inbound conversion)</div>
+  <div class="post-card">
+    <div class="post-card-head">
+      <div class="post-avatar">Y</div>
+      <div>
+        <div class="post-author-name">Your Name</div>
+        <div class="post-author-title">Business Process Optimisation · Coaching Pipeline Consultant</div>
+      </div>
+    </div>
+    <div class="post-body">
+      <textarea class="post-text" id="post-5" rows="22" oninput="countChars('post-5','cc-p5',3000)">Do this quick maths with your own numbers:
+
+Take your monthly discovery calls.
+Multiply by your no-show rate (guess if you have to).
+Multiply by your close rate.
+Multiply by your program value.
+
+That's your monthly scheduling leak.
+
+Example:
+20 calls × 25% no-shows = 5 missed calls
+5 × 55% close rate = 2.75 potential clients
+2.75 × $3,000 = $8,250/month leaking at Gate 1 alone.
+
+Now do the same for admin time:
+Hours per week on non-coaching tasks × your hourly rate × 4.3 weeks.
+
+10 hrs × $200/hr × 4.3 = $8,600/month in capacity going to inbox management.
+
+Add them together.
+
+Most coaches who run this for the first time land somewhere between $4,000 and $15,000 per month.
+
+Not from bad marketing.
+From three specific, fixable stages in their pipeline.
+
+The frustrating part: none of this requires new tools. Calendly, Typeform, Zapier, Stripe. Most coaches already have two or three of these. They're just not connected.
+
+——
+
+I've built a version of this calculator that runs on your actual numbers and identifies which stage to fix first.
+
+4 minutes. Free. Drop "calculate" in the comments and I'll send it over.</textarea>
+    </div>
+    <div class="post-footer">
+      <div class="post-stats">
+        <div class="post-stat"><span class="stat-dot" style="background:var(--accent2)"></span>Interactive — readers do the maths</div>
+        <div class="post-stat"><span class="stat-dot" style="background:var(--accent)"></span>Highest comment-to-DM conversion</div>
+        <div class="post-stat"><span class="stat-dot" style="background:var(--blue)"></span><span id="cc-p5">0</span> / 3000</div>
+      </div>
+      <button class="copy-btn" onclick="copyMsg('post-5', this)">
+        <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><rect x="4" y="4" width="7" height="7" rx="1" stroke="currentColor" stroke-width="1.2"/><path d="M8 4V2a1 1 0 00-1-1H2a1 1 0 00-1 1h2" stroke="currentColor" stroke-width="1.2"/></svg>
+        Copy
+      </button>
+    </div>
+  </div>
+
+  <div class="section-label">Posting schedule — 6 week cadence</div>
+  <div class="usage-grid">
+    <div class="usage-item">
+      <div class="usage-item-label">Week 1–2</div>
+      <div class="usage-item-text">Post 4 (framework) and Post 3 (symptom list). Establish the diagnostic frame before anything else. These build the audience that converts later.</div>
+    </div>
+    <div class="usage-item">
+      <div class="usage-item-label">Week 3–4</div>
+      <div class="usage-item-text">Post 1 (diagnostic story) and Post 2 (contrarian take). Now that the framework is seeded, the case study and contrarian post land with more authority.</div>
+    </div>
+    <div class="usage-item">
+      <div class="usage-item-label">Week 5–6</div>
+      <div class="usage-item-text">Post 5 (calculator post) twice — once for scheduling, once for onboarding with different numbers. This is your highest-inbound post. Deploy it after trust is built.</div>
+    </div>
+    <div class="usage-item">
+      <div class="usage-item-label">Comment strategy</div>
+      <div class="usage-item-text">Never put the pre-audit link in the post body. Put it in the first comment, pinned. Reply to every "drop" or "audit" comment within 2 hours with a DM containing the link. LinkedIn's algorithm rewards comments over passive link clicks.</div>
+    </div>
+  </div>
+</div>
+
+</div>
+
+<script>
+// ── Tab switching ────────────────────────────────────────────────────
+function switchTab(tab) {
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelector(`[onclick="switchTab('${tab}')"]`).classList.add('active');
+  document.getElementById(`panel-${tab}`).classList.add('active');
+}
+
+// ── Character counter ────────────────────────────────────────────────
+function countChars(textareaId, counterId, limit) {
+  const ta = document.getElementById(textareaId);
+  const cc = document.getElementById(counterId);
+  if (!ta || !cc) return;
+  const len = ta.value.length;
+  cc.textContent = `${len} / ${limit}`;
+  cc.className = 'char-counter' + (len > limit ? ' over' : len > limit * 0.85 ? ' warn' : '');
+}
+
+// Init all counters
+window.addEventListener('load', () => {
+  [
+    ['msg-conn-a','cc-conn-a',300],['msg-conn-b','cc-conn-b',300],['msg-conn-c','cc-conn-c',300],
+    ['msg-fu-a','cc-fu-a',1900],['msg-fu-b','cc-fu-b',1900],['msg-fu-c','cc-fu-c',1900],
+    ['msg-t2','cc-t2',1900],['msg-t3','cc-t3',1900],
+  ].forEach(([id, cc, lim]) => { const ta = document.getElementById(id); if (ta) countChars(id,cc,lim); });
+  [1,2,3,4,5].forEach(i => {
+    const ta = document.getElementById(`post-${i}`);
+    if (ta) { document.getElementById(`cc-p${i}`).textContent = ta.value.length; }
+  });
+});
+
+// ── Copy button ──────────────────────────────────────────────────────
+function copyMsg(id, btn) {
+  const ta = document.getElementById(id);
+  if (!ta) return;
+  navigator.clipboard.writeText(ta.value).then(() => {
+    const orig = btn.innerHTML;
+    btn.classList.add('copied');
+    btn.innerHTML = `<svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2 6l3 3 5-5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg> Copied`;
+    setTimeout(() => { btn.classList.remove('copied'); btn.innerHTML = orig; }, 2000);
+  });
+}
+
+// ── Personalisation ──────────────────────────────────────────────────
+function applyPersonalisation() {
+  const yourName  = document.getElementById('p-yourname').value.trim() || '[YourName]';
+  const coachName = document.getElementById('p-coachname').value.trim() || '[CoachName]';
+  const niche     = document.getElementById('p-niche').value.trim() || '[Niche]';
+  const leak      = document.getElementById('p-leak').value.trim() || '[LeakAmount]';
+
+  // Update post avatar
+  document.querySelectorAll('.post-avatar').forEach(av => {
+    av.textContent = yourName.charAt(0).toUpperCase() || 'Y';
+  });
+  document.querySelectorAll('.post-author-name').forEach(el => {
+    el.textContent = yourName !== '[YourName]' ? yourName : 'Your Name';
+  });
+
+  // Replace tokens in all textareas
+  document.querySelectorAll('textarea').forEach(ta => {
+    ta.value = ta.value
+      .replace(/\[YourName\]/g, yourName)
+      .replace(/\[CoachName\]/g, coachName)
+      .replace(/\[Niche\]/g,     niche)
+      .replace(/\[LeakAmount\]/g, leak)
+      .replace(/\[mindset coaches\]/g, niche);
+  });
+}
+</script>
+</body>
+</html>

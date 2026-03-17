@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Automated Prospect-to-Client — Implementation Blueprint</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:       #F8F6F1;
+  --s1:       #FFFFFF;
+  --s2:       #F2EFE8;
+  --border:   #DDD9D0;
+  --border2:  #C8C3B8;
+  --ink:      #1A1814;
+  --ink2:     #3D3A34;
+  --ink3:     #6B6560;
+  --ink4:     #9A958E;
+  --purple:   #534AB7;
+  --purple-l: #EEEDFE;
+  --teal:     #0F6E56;
+  --teal-l:   #E1F5EE;
+  --amber:    #854F0B;
+  --amber-l:  #FAEEDA;
+  --green:    #3B6D11;
+  --green-l:  #EAF3DE;
+  --red:      #A32D2D;
+  --red-l:    #FCEBEB;
+  --mono:     'DM Mono', monospace;
+  --sans:     'DM Sans', sans-serif;
+  --display:  'Syne', sans-serif;
+  --shadow:   0 1px 3px rgba(0,0,0,0.07), 0 4px 12px rgba(0,0,0,0.05);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: var(--bg); color: var(--ink); font-family: var(--sans); font-size: 14px; line-height: 1.65; }
+
+/* ── Layout ── */
+.page { max-width: 980px; margin: 0 auto; padding: 0 24px 80px; }
+
+/* ── Masthead ── */
+.mast {
+  padding: 44px 0 32px;
+  border-bottom: 2px solid var(--ink);
+  margin-bottom: 40px;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: end;
+  gap: 24px;
+}
+.mast-over { font-family: var(--mono); font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink3); margin-bottom: 8px; }
+.mast-title { font-family: var(--display); font-size: 40px; font-weight: 800; line-height: 1.05; letter-spacing: -0.02em; }
+.mast-meta { font-family: var(--mono); font-size: 11px; color: var(--ink4); text-align: right; line-height: 1.7; }
+.mast-badge { font-family: var(--mono); font-size: 9px; letter-spacing: 0.1em; text-transform: uppercase; background: var(--ink); color: var(--bg); padding: 4px 10px; border-radius: 3px; margin-top: 6px; display: inline-block; }
+
+/* ── Tech stack bar ── */
+.stack-bar {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 44px;
+  padding: 14px 18px;
+  background: var(--s1);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+.stack-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.05em;
+  padding: 4px 10px;
+  border-radius: 20px;
+  border: 1px solid var(--border);
+  background: var(--s2);
+  color: var(--ink2);
+  white-space: nowrap;
+}
+.stack-pill.purple { background: var(--purple-l); border-color: #AFA9EC; color: var(--purple); }
+.stack-pill.teal   { background: var(--teal-l);   border-color: #5DCAA5; color: var(--teal); }
+.stack-pill.amber  { background: var(--amber-l);  border-color: #EF9F27; color: var(--amber); }
+.stack-label { font-family: var(--mono); font-size: 9px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink4); align-self: center; margin-right: 4px; }
+
+/* ── Phase section ── */
+.phase { margin-bottom: 48px; }
+.phase-hd { display: flex; align-items: center; gap: 16px; margin-bottom: 24px; }
+.phase-num { width: 44px; height: 44px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-family: var(--display); font-size: 18px; font-weight: 800; flex-shrink: 0; }
+.phase-num.p1 { background: var(--purple-l); color: var(--purple); }
+.phase-num.p2 { background: var(--teal-l);   color: var(--teal); }
+.phase-num.p3 { background: var(--amber-l);  color: var(--amber); }
+.phase-title { font-family: var(--display); font-size: 22px; font-weight: 700; }
+.phase-rule { flex: 1; height: 1px; background: var(--border); }
+.phase-time { font-family: var(--mono); font-size: 10px; color: var(--ink4); white-space: nowrap; }
+
+/* ── Step card ── */
+.step-card {
+  background: var(--s1);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  margin-bottom: 16px;
+  overflow: hidden;
+  box-shadow: var(--shadow);
+}
+.step-head {
+  display: grid;
+  grid-template-columns: 56px 1fr auto;
+  align-items: center;
+  gap: 0;
+  border-bottom: 1px solid var(--border);
+}
+.step-num {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 56px;
+  font-family: var(--mono);
+  font-size: 15px;
+  font-weight: 500;
+  border-right: 1px solid var(--border);
+}
+.step-num.p1 { background: var(--purple-l); color: var(--purple); }
+.step-num.p2 { background: var(--teal-l);   color: var(--teal); }
+.step-num.p3 { background: var(--amber-l);  color: var(--amber); }
+.step-title-wrap { padding: 0 16px; }
+.step-label { font-family: var(--mono); font-size: 9px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink4); margin-bottom: 2px; }
+.step-title { font-family: var(--display); font-size: 15px; font-weight: 700; color: var(--ink); }
+.step-tool {
+  padding: 0 16px;
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink3);
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* Step body sections */
+.step-body { padding: 16px 18px; }
+.step-section { margin-bottom: 14px; }
+.step-section:last-child { margin-bottom: 0; }
+.step-section-label {
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink4);
+  margin-bottom: 6px;
+}
+.step-section-body { font-size: 13px; color: var(--ink2); line-height: 1.6; }
+
+/* Zap block */
+.zap-block {
+  background: var(--s2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+  margin-top: 8px;
+}
+.zap-row {
+  display: grid;
+  grid-template-columns: 80px 1fr;
+  border-bottom: 1px solid var(--border);
+  font-size: 12.5px;
+}
+.zap-row:last-child { border-bottom: none; }
+.zap-key {
+  padding: 8px 12px;
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink4);
+  background: var(--s2);
+  border-right: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+}
+.zap-val {
+  padding: 8px 12px;
+  color: var(--ink2);
+  background: var(--s1);
+  font-family: var(--mono);
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+}
+.zap-val.italic { font-style: italic; font-family: var(--sans); font-size: 12.5px; }
+
+/* Code snippet */
+.code-block {
+  background: #1A1814;
+  border-radius: 6px;
+  padding: 10px 14px;
+  font-family: var(--mono);
+  font-size: 11.5px;
+  color: #A8D8A8;
+  line-height: 1.6;
+  margin-top: 8px;
+  overflow-x: auto;
+}
+.code-comment { color: #6B8C6B; }
+
+/* Inline tag */
+.tag {
+  display: inline-block;
+  font-family: var(--mono);
+  font-size: 10px;
+  padding: 2px 7px;
+  border-radius: 3px;
+  margin: 0 2px;
+  white-space: nowrap;
+}
+.tag.auto   { background: var(--green-l);  color: var(--green); }
+.tag.manual { background: var(--amber-l);  color: var(--amber); }
+.tag.zap    { background: #E8E4FA;         color: var(--purple); }
+.tag.warn   { background: var(--red-l);    color: var(--red); }
+
+/* Info / callout */
+.callout {
+  border-radius: 6px;
+  padding: 10px 14px;
+  margin-top: 10px;
+  font-size: 12.5px;
+  line-height: 1.55;
+}
+.callout.info  { background: #EBF2FA; border: 1px solid #BDD7EE; color: #0C447C; }
+.callout.warn  { background: var(--amber-l); border: 1px solid #DCC78A; color: var(--amber); }
+.callout.green { background: var(--green-l); border: 1px solid #97C459; color: var(--green); }
+.callout strong { font-weight: 500; }
+
+/* Bullet list */
+.blist { padding-left: 0; list-style: none; margin-top: 6px; }
+.blist li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 4px 0;
+  font-size: 13px;
+  color: var(--ink2);
+  line-height: 1.5;
+  border-bottom: 1px solid var(--s2);
+}
+.blist li:last-child { border-bottom: none; }
+.blist-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--border2); flex-shrink: 0; margin-top: 7px; }
+
+/* Zap connector visual between phases */
+.phase-connector {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 18px;
+  margin: -8px 0 20px;
+  background: #E8E4FA;
+  border: 1px solid #AFA9EC;
+  border-radius: 6px;
+  font-size: 12.5px;
+  color: var(--purple);
+}
+.phase-connector strong { font-weight: 500; }
+
+/* Checklist table */
+.checklist { width: 100%; border-collapse: collapse; margin-top: 8px; }
+.checklist th {
+  text-align: left;
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink4);
+  padding: 8px 14px;
+  background: var(--s2);
+  border-bottom: 1px solid var(--border);
+}
+.checklist td {
+  padding: 9px 14px;
+  font-size: 12.5px;
+  color: var(--ink2);
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+.checklist tr:last-child td { border-bottom: none; }
+.checklist td:first-child { font-weight: 500; color: var(--ink); width: 220px; }
+.checklist tr:nth-child(even) td { background: var(--s2); }
+
+/* ── Section header ── */
+.section-hd {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 48px 0 20px;
+}
+.section-hd-label { font-family: var(--mono); font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink3); white-space: nowrap; }
+.section-hd-rule { flex: 1; height: 1px; background: var(--border); }
+
+/* Footer */
+.doc-footer { margin-top: 60px; padding-top: 16px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; font-family: var(--mono); font-size: 10px; color: var(--ink4); }
+
+@media (max-width: 680px) {
+  .mast { grid-template-columns: 1fr; }
+  .mast-meta { text-align: left; }
+  .step-head { grid-template-columns: 44px 1fr; }
+  .step-tool { display: none; }
+}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- Masthead -->
+  <div class="mast">
+    <div>
+      <div class="mast-over">BPO Consulting Practice — Automation Blueprint</div>
+      <div class="mast-title">Automated Prospect-to-Client</div>
+      <div style="font-size:13.5px;color:var(--ink3);margin-top:6px;max-width:520px">Your complete 9-step automation: from LinkedIn content to signed client — zero manual handling between steps.</div>
+    </div>
+    <div class="mast-meta">
+      9 steps &nbsp;|&nbsp; 3 phases<br>
+      7 Zapier workflows<br>
+      Tools: 5 connected<br>
+      <span class="mast-badge">Your own pipeline</span>
+    </div>
+  </div>
+
+  <!-- Tech stack -->
+  <div class="stack-bar">
+    <span class="stack-label">Your stack</span>
+    <span class="stack-pill purple">LinkedIn</span>
+    <span class="stack-pill purple">Typeform (pre-audit)</span>
+    <span class="stack-pill purple">Calendly</span>
+    <span class="stack-pill teal">Zapier</span>
+    <span class="stack-pill teal">Google Meet / Zoom</span>
+    <span class="stack-pill teal">Gmail</span>
+    <span class="stack-pill amber">DocuSign</span>
+    <span class="stack-pill amber">Stripe</span>
+    <span class="stack-pill amber">Notion / Airtable (CRM)</span>
+  </div>
+
+  <!-- ══════════════════════════════════════
+    PHASE 1 — ATTRACTION
+  ══════════════════════════════════════ -->
+  <div class="phase">
+    <div class="phase-hd">
+      <div class="phase-num p1">1</div>
+      <div class="phase-title">Phase 1 — Attraction: traffic to inquiry</div>
+      <div class="phase-rule"></div>
+      <div class="phase-time">Steps 1–3</div>
+    </div>
+
+    <!-- Step 1 -->
+    <div class="step-card">
+      <div class="step-head">
+        <div class="step-num p1">S1</div>
+        <div class="step-title-wrap">
+          <div class="step-label">Traffic &amp; awareness</div>
+          <div class="step-title">LinkedIn content drives coaches to your profile or landing page</div>
+        </div>
+        <div class="step-tool">LinkedIn<br>Toolkit</div>
+      </div>
+      <div class="step-body">
+        <div class="step-section">
+          <div class="step-section-label">What you do once (setup)</div>
+          <ul class="blist">
+            <li><span class="blist-dot"></span>Pin a post to your LinkedIn profile linking to the pre-audit form. This becomes your permanent inbound CTA.</li>
+            <li><span class="blist-dot"></span>Add the pre-audit form URL to your LinkedIn bio / "Featured" section.</li>
+            <li><span class="blist-dot"></span>Every LinkedIn content post (from the outreach toolkit) ends with "Drop 'audit' in the comments" — when they comment, you DM the link. That DM contains the pre-audit URL.</li>
+          </ul>
+        </div>
+        <div class="step-section">
+          <div class="step-section-label">What runs automatically</div>
+          <div class="step-section-body"><span class="tag auto">Auto</span> Nothing automated at this stage. You post content 3× per week. Coaches find you. Everything after Step 3 is hands-free.</div>
+        </div>
+        <div class="callout info"><strong>Key metric to track:</strong> LinkedIn post impressions → profile visits → pre-audit form clicks. Check weekly. If impressions are high but clicks are low, the CTA in your bio needs updating.</div>
+      </div>
+    </div>
+
+    <!-- Step 2 -->
+    <div class="step-card">
+      <div class="step-head">
+        <div class="step-num p1">S2</div>
+        <div class="step-title-wrap">
+          <div class="step-label">Lead magnet offer</div>
+          <div class="step-title">The pre-audit form link is the offer — not a PDF, not a webinar</div>
+        </div>
+        <div class="step-tool">Pre-Audit<br>Form URL</div>
+      </div>
+      <div class="step-body">
+        <div class="step-section">
+          <div class="step-section-label">Your lead magnet is the free pipeline audit</div>
+          <div class="step-section-body">Instead of a generic PDF lead magnet, your offer is the interactive Pre-Audit Health Check. The CTA copy across all touchpoints is: <em>"Free 4-minute pipeline audit — find out which stage is costing you clients"</em>. This positions you as a diagnostician before a single word is exchanged.</div>
+        </div>
+        <div class="step-section">
+          <div class="step-section-label">Where the link lives</div>
+          <ul class="blist">
+            <li><span class="blist-dot"></span><strong>LinkedIn bio</strong> — permanent link, updated every 3 months with refresh messaging</li>
+            <li><span class="blist-dot"></span><strong>DM Touch 2</strong> — sent after they reply to your diagnostic question (see outreach toolkit)</li>
+            <li><span class="blist-dot"></span><strong>Post comments</strong> — replied manually when coaches comment "audit" or "drop" on your posts</li>
+            <li><span class="blist-dot"></span><strong>LinkedIn article CTAs</strong> — if you publish long-form content</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 3 -->
+    <div class="step-card">
+      <div class="step-head">
+        <div class="step-num p1">S3</div>
+        <div class="step-title-wrap">
+          <div class="step-label">Opt-in form — the 4% inquiry point</div>
+          <div class="step-title">Typeform pre-audit captures data and calculates their leak in real time</div>
+        </div>
+        <div class="step-tool">Typeform<br>+ Zapier</div>
+      </div>
+      <div class="step-body">
+        <div class="step-section">
+          <div class="step-section-label">Typeform setup</div>
+          <div class="step-section-body">Your pre-audit form is already built (coaching_pre_audit_form.html). If you want it to feed Zapier directly, rebuild it in Typeform using the same 4 parts. Typeform gives you a native Zapier integration — the HTML version requires a webhook workaround.</div>
+          <div class="callout warn"><strong>Recommendation:</strong> Host the HTML pre-audit for public-facing use (better UX, live ROI ticker). Build a parallel Typeform version for Zapier integration. They ask identical questions. The Typeform submission triggers all downstream automation.</div>
+        </div>
+        <div class="step-section">
+          <div class="step-section-label">Zapier workflow 1 — "Pre-audit submitted"</div>
+          <div class="zap-block">
+            <div class="zap-row"><div class="zap-key">Name</div><div class="zap-val">BPO — Pre-audit submitted → notify + redirect</div></div>
+            <div class="zap-row"><div class="zap-key">Trigger</div><div class="zap-val">Typeform — New Entry (your pre-audit form)</div></div>
+            <div class="zap-row"><div class="zap-key">Action 1</div><div class="zap-val">Gmail — Send email to yourself: subject "New audit: [Name] — [Leak estimate]" with their key answers. You see this before the call.</div></div>
+            <div class="zap-row"><div class="zap-key">Action 2</div><div class="zap-val">Airtable / Notion — Create record: Name, Email, Visitors, Inquiries, No-shows, Program value, Primary symptom, Leak estimate, Status = "Audit submitted"</div></div>
+            <div class="zap-row"><div class="zap-key">Action 3</div><div class="zap-val">Gmail — Send to prospect: "Got your audit data. Based on your numbers, you're likely leaving $[X]/month on the table. I'll walk you through exactly where on our call. Book here: [Calendly link]"</div></div>
+          </div>
+        </div>
+        <div class="callout green"><strong>The instant bridge:</strong> Action 3 above IS the "instant bridge page." Instead of a redirect, the email arrives within 60 seconds of submission and contains the Calendly link. The bridge happens in their inbox, not a webpage. Conversion rate is higher because it feels personal.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Phase connector -->
+  <div class="phase-connector">
+    <strong>Zapier handoff:</strong> Typeform submission → CRM record created → instant email with Calendly link sent. You are notified. Coach is in the booking flow. Zero manual action required from you.
+  </div>
+
+  <!-- ══════════════════════════════════════
+    PHASE 2 — CONVERSION
+  ══════════════════════════════════════ -->
+  <div class="phase">
+    <div class="phase-hd">
+      <div class="phase-num p2">2</div>
+      <div class="phase-title">Phase 2 — Conversion: inquiry to discovery call</div>
+      <div class="phase-rule"></div>
+      <div class="phase-time">Steps 4–6</div>
+    </div>
+
+    <!-- Step 4 -->
+    <div class="step-card">
+      <div class="step-head">
+        <div class="step-num p2">S4</div>
+        <div class="step-title-wrap">
+          <div class="step-label">Instant bridge to booking</div>
+          <div class="step-title">Coach clicks Calendly link from email and books immediately</div>
+        </div>
+        <div class="step-tool">Calendly<br>Config</div>
+      </div>
+      <div class="step-body">
+        <div class="step-section">
+          <div class="step-section-label">Calendly event setup — "BPO Diagnostic Call"</div>
+          <ul class="blist">
+            <li><span class="blist-dot"></span><strong>Duration:</strong> 30 minutes</li>
+            <li><span class="blist-dot"></span><strong>Event name:</strong> "Coaching Pipeline Diagnostic" (not "Discovery Call" — sounds more specific)</li>
+            <li><span class="blist-dot"></span><strong>Location:</strong> Google Meet or Zoom — auto-generated unique link per booking</li>
+            <li><span class="blist-dot"></span><strong>Minimum scheduling notice:</strong> 24 hours (prevents last-minute bookings you can't prep for)</li>
+            <li><span class="blist-dot"></span><strong>Buffer time:</strong> 15 minutes after each call</li>
+            <li><span class="blist-dot"></span><strong>Intake question (single, required):</strong> "What's your biggest operational challenge right now?" — one sentence answer. This pre-loads context before you open the discovery call agenda.</li>
+            <li><span class="blist-dot"></span><strong>Confirmation page:</strong> Custom redirect to a thank-you page (Notion or simple HTML) that says: "Your diagnostic call is confirmed. Check your email for the meeting link and a short preparation note."</li>
+          </ul>
+        </div>
+        <div class="step-section">
+          <div class="step-section-label">Important: filter this Calendly link</div>
+          <div class="step-section-body">This booking page link should only appear in the post-audit email (Zapier Workflow 1, Action 3). It should <strong>not</strong> appear on your LinkedIn profile directly. Your LinkedIn bio links to the pre-audit form — the Calendly link is a reward for completing the audit. This ensures everyone on your calendar has self-qualified through the pre-audit data collection.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 5 -->
+    <div class="step-card">
+      <div class="step-head">
+        <div class="step-num p2">S5</div>
+        <div class="step-title-wrap">
+          <div class="step-label">Auto calendar invite</div>
+          <div class="step-title">Calendly sends instant Google / Outlook invite with Zoom link — no manual email</div>
+        </div>
+        <div class="step-tool">Calendly<br>Auto-invite</div>
+      </div>
+      <div class="step-body">
+        <div class="step-section">
+          <div class="step-section-label">Calendly confirmation email — customise this</div>
+          <div class="step-section-body">Go to Calendly → Event Type → Notifications → Confirmation email. Replace the default text with:</div>
+          <div class="code-block"><span class="code-comment">Subject: Your BPO Diagnostic Call is confirmed — [Date] at [Time]</span>
+
+Hi [First Name],
+
+Your Coaching Pipeline Diagnostic is booked for [Date] at [Time].
+
+Join link: [Meeting Link]
+
+One thing to have ready: the approximate answers to these three numbers —
+- Your monthly discovery calls
+- How many no-show in a typical month
+- Your program price
+
+These take 30 seconds to estimate and mean we spend the call
+on solutions, not gathering information.
+
+See you then.
+[Your Name]</div>
+        </div>
+        <div class="step-section">
+          <div class="step-section-label">Zapier workflow 2 — "Call booked → update CRM"</div>
+          <div class="zap-block">
+            <div class="zap-row"><div class="zap-key">Name</div><div class="zap-val">BPO — Call booked → update CRM record</div></div>
+            <div class="zap-row"><div class="zap-key">Trigger</div><div class="zap-val">Calendly — Invitee Created</div></div>
+            <div class="zap-row"><div class="zap-key">Action 1</div><div class="zap-val">Airtable — Find Record by email, Update Status to "Call booked", add Call Date field</div></div>
+            <div class="zap-row"><div class="zap-key">Action 2</div><div class="zap-val">Gmail — Notify yourself: "Call booked: [Name] on [Date]. Their intake answer: [Question response]"</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 6 -->
+    <div class="step-card">
+      <div class="step-head">
+        <div class="step-num p2">S6</div>
+        <div class="step-title-wrap">
+          <div class="step-label">Reminder sequence</div>
+          <div class="step-title">Three automated reminders slash your no-show rate to below 10%</div>
+        </div>
+        <div class="step-tool">Zapier<br>+ Email</div>
+      </div>
+      <div class="step-body">
+        <div class="step-section">
+          <div class="step-section-label">Reminder 1 — 24 hours before (Calendly built-in)</div>
+          <div class="step-section-body">Calendly → Notifications → Reminder Email. Set to 24 hours before. Customise the body:</div>
+          <div class="code-block"><span class="code-comment">Subject: Your pipeline diagnostic is tomorrow at [Time]</span>
+
+Hi [First Name] — just a reminder your Coaching Pipeline
+Diagnostic is tomorrow at [Time].
+
+Join link: [Meeting Link]
+Reschedule if needed: [Reschedule Link]
+
+If you haven't already, have these numbers roughly in mind:
+monthly calls, no-show count, program price. Takes 2 minutes.
+
+See you tomorrow.</div>
+        </div>
+        <div class="step-section">
+          <div class="step-section-label">Reminder 2 — 1 hour before (Calendly built-in)</div>
+          <div class="code-block"><span class="code-comment">Subject: Starting in 1 hour — [Meeting Link]</span>
+
+Your diagnostic call starts in 1 hour.
+
+Join: [Meeting Link]
+Need to reschedule? [Reschedule Link]</div>
+        </div>
+        <div class="step-section">
+          <div class="step-section-label">Reminder 3 — 10 minutes before (Zapier — critical)</div>
+          <div class="zap-block">
+            <div class="zap-row"><div class="zap-key">Name</div><div class="zap-val">BPO — 10-min SMS reminder</div></div>
+            <div class="zap-row"><div class="zap-key">Trigger</div><div class="zap-val">Calendly — Invitee Created</div></div>
+            <div class="zap-row"><div class="zap-key">Action 1</div><div class="zap-val">Zapier Delay — Until: [Event Start Time] minus 10 minutes</div></div>
+            <div class="zap-row"><div class="zap-key">Action 2</div><div class="zap-val">Gmail or SMS (Twilio) — "Your call with [Your Name] starts in 10 mins. Join: [Link]"</div></div>
+          </div>
+          <div class="callout info"><strong>Why Zapier for the 10-min reminder?</strong> Calendly's shortest built-in reminder is 1 hour. The 10-minute SMS or email recovers ~15% additional show-ups — people who forgot and are now near their computer.</div>
+        </div>
+        <div class="step-section">
+          <div class="step-section-label">No-show recovery (Zapier workflow 3)</div>
+          <div class="zap-block">
+            <div class="zap-row"><div class="zap-key">Name</div><div class="zap-val">BPO — No-show recovery sequence</div></div>
+            <div class="zap-row"><div class="zap-key">Trigger</div><div class="zap-val">Calendly — Invitee No-Show (or: event end time passed, invitee not marked completed)</div></div>
+            <div class="zap-row"><div class="zap-key">Action 1</div><div class="zap-val">Gmail — Send after 15 min: "We missed you today — completely understand things come up. Your audit data is saved. Rebook here: [Link]"</div></div>
+            <div class="zap-row"><div class="zap-key">Action 2</div><div class="zap-val">Zapier Delay — 48 hours</div></div>
+            <div class="zap-row"><div class="zap-key">Action 3</div><div class="zap-val">Gmail — Send (only if not rebooked): "The diagnostic booking link is still open — same link as before. Whenever works for you: [Link]"</div></div>
+            <div class="zap-row"><div class="zap-key">Action 4</div><div class="zap-val">Airtable — Update Status to "No-show — recovery sent"</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Phase connector -->
+  <div class="phase-connector">
+    <strong>Zapier handoff:</strong> Call completed → you manually mark "Verbal Yes" in Airtable → Zapier detects the status change → DocuSign contract fires automatically within 90 seconds.
+  </div>
+
+  <!-- ══════════════════════════════════════
+    PHASE 3 — THE CLOSE
+  ══════════════════════════════════════ -->
+  <div class="phase">
+    <div class="phase-hd">
+      <div class="phase-num p3">3</div>
+      <div class="phase-title">Phase 3 — The close: discovery call to active client</div>
+      <div class="phase-rule"></div>
+      <div class="phase-time">Steps 7–9</div>
+    </div>
+
+    <!-- Step 7 -->
+    <div class="step-card">
+      <div class="step-head">
+        <div class="step-num p3">S7</div>
+        <div class="step-title-wrap">
+          <div class="step-label">The discovery call</div>
+          <div class="step-title">You run the diagnostic session using the Discovery Call Agenda tool</div>
+        </div>
+        <div class="step-tool">Discovery<br>Agenda</div>
+      </div>
+      <div class="step-body">
+        <div class="step-section">
+          <div class="step-section-label">Pre-call setup (2 minutes, every time)</div>
+          <ul class="blist">
+            <li><span class="blist-dot"></span>Open discovery_call_agenda.html in Tab 1</li>
+            <li><span class="blist-dot"></span>Open their pre-audit Typeform submission in Tab 2</li>
+            <li><span class="blist-dot"></span>Open their Airtable record in Tab 3 — see their intake question answer from the booking form</li>
+            <li><span class="blist-dot"></span>Transfer their numbers into the pre-call data panel of the agenda tool</li>
+            <li><span class="blist-dot"></span>Note their symptom phrases — you will mirror these back in Section 2</li>
+          </ul>
+        </div>
+        <div class="step-section">
+          <div class="step-section-label">The one manual trigger in the entire system</div>
+          <div class="step-section-body">After the call, if the coach has said yes (or is clearly interested), open Airtable and change their record Status to <span class="tag zap">Verbal Yes</span>. This single field update fires Zapier Workflow 4 and launches the entire Phase 3 automation. Everything after this is hands-free.</div>
+        </div>
+        <div class="step-section">
+          <div class="step-section-label">If they need to think about it</div>
+          <div class="step-section-body">Change Status to <span class="tag manual">Follow-up needed</span>. This fires a separate Zap (Workflow 5) that sends the personalised pricing document link within 2 hours automatically, without you doing anything.</div>
+        </div>
+        <div class="callout warn"><strong>The manual trigger principle:</strong> One deliberate human action (updating the Airtable status field) is the only thing standing between the call and the contract. This keeps you in control of the timing while removing all manual effort from the process that follows.</div>
+      </div>
+    </div>
+
+    <!-- Step 8 -->
+    <div class="step-card">
+      <div class="step-head">
+        <div class="step-num p3">S8</div>
+        <div class="step-title-wrap">
+          <div class="step-label">Contract &amp; payment</div>
+          <div class="step-title">DocuSign fires automatically on Verbal Yes — Stripe link follows signature</div>
+        </div>
+        <div class="step-tool">DocuSign<br>+ Stripe</div>
+      </div>
+      <div class="step-body">
+        <div class="step-section">
+          <div class="step-section-label">One-time DocuSign setup</div>
+          <ul class="blist">
+            <li><span class="blist-dot"></span>Build a template for your "BPO Consulting Engagement Letter" — one page covering: scope of work (one gate, defined deliverables), timeline (7 business days to go-live), payment terms, and ROI guarantee</li>
+            <li><span class="blist-dot"></span>Set yourself as pre-signed where your signature is needed — client only signs once</li>
+            <li><span class="blist-dot"></span>Three required client fields: name, signature, date</li>
+            <li><span class="blist-dot"></span>Auto-reminder: 24 hours and 48 hours if unsigned</li>
+            <li><span class="blist-dot"></span>Expiry: 5 days</li>
+          </ul>
+        </div>
+        <div class="step-section">
+          <div class="step-section-label">Zapier workflow 4 — "Verbal Yes → contract + pricing doc"</div>
+          <div class="zap-block">
+            <div class="zap-row"><div class="zap-key">Name</div><div class="zap-val">BPO — Verbal Yes → DocuSign + pricing doc</div></div>
+            <div class="zap-row"><div class="zap-key">Trigger</div><div class="zap-val">Airtable — Record Updated (Status field changed to "Verbal Yes")</div></div>
+            <div class="zap-row"><div class="zap-key">Action 1</div><div class="zap-val">DocuSign — Send Envelope from Template to client email. Subject: "Your BPO Engagement Letter — [Package Name]"</div></div>
+            <div class="zap-row"><div class="zap-key">Action 2</div><div class="zap-val">Gmail — Send to client: "Great connecting today — your engagement letter is on its way from DocuSign (check spam if it doesn't arrive in 2 minutes). Once signed, your payment link follows automatically."</div></div>
+            <div class="zap-row"><div class="zap-key">Action 3</div><div class="zap-val">Gmail — Send to client: "Here's your personalised implementation proposal for reference: [Pricing doc URL with their parameters pre-filled]"</div></div>
+          </div>
+        </div>
+        <div class="step-section">
+          <div class="step-section-label">Zapier workflow 5 — "Contract signed → Stripe payment link"</div>
+          <div class="zap-block">
+            <div class="zap-row"><div class="zap-key">Name</div><div class="zap-val">BPO — Contract signed → Stripe payment</div></div>
+            <div class="zap-row"><div class="zap-key">Trigger</div><div class="zap-val">DocuSign — Envelope Completed (all parties signed)</div></div>
+            <div class="zap-row"><div class="zap-key">Action 1</div><div class="zap-val">Gmail — Send Stripe Payment Link: "Agreement received — here's your payment link: [Stripe link]. Once payment clears you'll receive your welcome pack and kickoff booking link within 5 minutes."</div></div>
+            <div class="zap-row"><div class="zap-key">Action 2</div><div class="zap-val">Airtable — Update Status to "Contract signed — awaiting payment"</div></div>
+            <div class="zap-row"><div class="zap-key">Action 3</div><div class="zap-val">Gmail (notify yourself) — "Contract signed: [Name]. Payment link sent. Package: [Package from Airtable record]"</div></div>
+          </div>
+        </div>
+        <div class="step-section">
+          <div class="step-section-label">Zapier workflow 6 — "Follow-up needed → pricing doc auto-send"</div>
+          <div class="zap-block">
+            <div class="zap-row"><div class="zap-key">Name</div><div class="zap-val">BPO — Follow-up → send pricing doc automatically</div></div>
+            <div class="zap-row"><div class="zap-key">Trigger</div><div class="zap-val">Airtable — Record Updated (Status = "Follow-up needed")</div></div>
+            <div class="zap-row"><div class="zap-key">Action 1</div><div class="zap-val">Zapier Delay — 30 minutes (gives you time to change if you misclicked)</div></div>
+            <div class="zap-row"><div class="zap-key">Action 2</div><div class="zap-val">Gmail — Send pricing doc: "As discussed — here's your implementation proposal with your numbers pre-loaded: [URL with parameters]. Valid 14 days."</div></div>
+          </div>
+        </div>
+        <div class="step-section">
+          <div class="step-section-label">Ghost recovery workflow</div>
+          <div class="zap-block">
+            <div class="zap-row"><div class="zap-key">Name</div><div class="zap-val">BPO — Unsigned contract recovery</div></div>
+            <div class="zap-row"><div class="zap-key">Trigger</div><div class="zap-val">DocuSign — Envelope Reminder (24hr auto-reminder built into DocuSign)</div></div>
+            <div class="zap-row"><div class="zap-key">Note</div><div class="zap-val italic">DocuSign handles 24hr and 48hr reminders natively. No additional Zap needed unless you want a separate personal follow-up email from your Gmail alongside the DocuSign system email.</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 9 -->
+    <div class="step-card">
+      <div class="step-head">
+        <div class="step-num p3">S9</div>
+        <div class="step-title-wrap">
+          <div class="step-label">Automated onboarding</div>
+          <div class="step-title">Payment confirmed → welcome pack, kickoff booking, and CRM update fire within 5 minutes</div>
+        </div>
+        <div class="step-tool">Zapier<br>Sequences</div>
+      </div>
+      <div class="step-body">
+        <div class="step-section">
+          <div class="step-section-label">Zapier workflow 7 — "Payment received → full onboarding sequence"</div>
+          <div class="zap-block">
+            <div class="zap-row"><div class="zap-key">Name</div><div class="zap-val">BPO — Payment confirmed → onboarding</div></div>
+            <div class="zap-row"><div class="zap-key">Trigger</div><div class="zap-val">Stripe — Payment Intent Succeeded</div></div>
+            <div class="zap-row"><div class="zap-key">Action 1</div><div class="zap-val">Gmail — Welcome email: "Payment confirmed — welcome to the [Package Name] implementation. Here's what happens next: [brief 3-point list]." Include kickoff booking link (separate Calendly event type for existing clients only).</div></div>
+            <div class="zap-row"><div class="zap-key">Action 2</div><div class="zap-val">Airtable — Update Status to "Active client". Add Payment Date, Package, and Amount fields.</div></div>
+            <div class="zap-row"><div class="zap-key">Action 3</div><div class="zap-val">Gmail (notify yourself) — "Payment cleared: [Name] — [Package] — [Amount]. Schedule kickoff."</div></div>
+            <div class="zap-row"><div class="zap-key">Action 4</div><div class="zap-val">Zapier Delay — 3 days</div></div>
+            <div class="zap-row"><div class="zap-key">Action 5</div><div class="zap-val">Gmail — Day 3 check-in to client: "You're 3 days in — just checking you have everything you need before our kickoff. Any questions, reply here."</div></div>
+          </div>
+        </div>
+        <div class="step-section">
+          <div class="step-section-label">The kickoff Calendly event</div>
+          <div class="step-section-body">Create a second Calendly event type: "BPO Kickoff Session — [Gate Name]". This is a 30-minute technical onboarding call. Set it to only be bookable via direct link (not public). Include it in the welcome email. This is the call where you collect logins, confirm deliverables, and begin the build sequence.</div>
+        </div>
+        <div class="callout green"><strong>What the client experiences in 5 minutes:</strong> Payment clears → Welcome email with kickoff booking link arrives → They book their kickoff session → Confirmation arrives. From verbal yes to active client with kickoff booked, with zero manual action from you after marking "Verbal Yes" in Airtable.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+    COMPLETE ZAPIER WORKFLOW SUMMARY
+  ══════════════════════════════════════ -->
+  <div class="section-hd">
+    <div class="section-hd-label">All 7 Zapier workflows</div>
+    <div class="section-hd-rule"></div>
+  </div>
+
+  <div class="step-card" style="border-radius:10px">
+    <table class="checklist">
+      <thead>
+        <tr>
+          <th>Zap name</th>
+          <th>Trigger</th>
+          <th>Primary action</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Zap 1 — Pre-audit submitted</td>
+          <td>Typeform new entry</td>
+          <td>Notify you + CRM record + send Calendly link email</td>
+          <td><span class="tag auto">Build first</span></td>
+        </tr>
+        <tr>
+          <td>Zap 2 — Call booked</td>
+          <td>Calendly invitee created</td>
+          <td>Update CRM status + notify you</td>
+          <td><span class="tag auto">5 min build</span></td>
+        </tr>
+        <tr>
+          <td>Zap 3 — 10-min reminder</td>
+          <td>Calendly invitee created</td>
+          <td>Delay to 10min before → SMS/email</td>
+          <td><span class="tag auto">Quick build</span></td>
+        </tr>
+        <tr>
+          <td>Zap 4 — No-show recovery</td>
+          <td>Calendly no-show</td>
+          <td>Recovery email sequence + CRM update</td>
+          <td><span class="tag auto">Important</span></td>
+        </tr>
+        <tr>
+          <td>Zap 5 — Verbal Yes</td>
+          <td>Airtable status = "Verbal Yes"</td>
+          <td>DocuSign envelope + pricing doc email</td>
+          <td><span class="tag zap">Core Zap</span></td>
+        </tr>
+        <tr>
+          <td>Zap 6 — Contract signed</td>
+          <td>DocuSign envelope completed</td>
+          <td>Stripe payment link email</td>
+          <td><span class="tag zap">Core Zap</span></td>
+        </tr>
+        <tr>
+          <td>Zap 7 — Payment confirmed</td>
+          <td>Stripe payment succeeded</td>
+          <td>Welcome email + kickoff link + CRM update</td>
+          <td><span class="tag zap">Core Zap</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Build order -->
+  <div class="section-hd">
+    <div class="section-hd-label">Build order &amp; estimated setup time</div>
+    <div class="section-hd-rule"></div>
+  </div>
+
+  <div class="step-card" style="border-radius:10px">
+    <table class="checklist">
+      <thead>
+        <tr>
+          <th>Priority</th>
+          <th>What to build</th>
+          <th>Time</th>
+          <th>Unlocks</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>1 — Build today</td>
+          <td>Typeform pre-audit (mirror your HTML version) + Zap 1 + Calendly "Diagnostic" event + confirmation email copy</td>
+          <td>2–3 hrs</td>
+          <td>Coaches can find you → audit → book call automatically</td>
+        </tr>
+        <tr>
+          <td>2 — Build this week</td>
+          <td>Calendly reminder customisation + Zap 2 (CRM log) + Zap 3 (10-min SMS) + Zap 4 (no-show recovery)</td>
+          <td>1–2 hrs</td>
+          <td>Show rate improves. No-shows are recovered. You have a pipeline view.</td>
+        </tr>
+        <tr>
+          <td>3 — Build before first call</td>
+          <td>DocuSign engagement letter template + Stripe payment links (one per package) + Zaps 5, 6, 7 + Airtable CRM structure</td>
+          <td>3–4 hrs</td>
+          <td>Full Phase 3 automation. Verbal yes → paid client with one Airtable field update.</td>
+        </tr>
+        <tr>
+          <td>4 — Optimise after 30 days</td>
+          <td>Day 3 client check-in (Zap 7 Action 5) + follow-up reminder Zap 6 + pricing doc URL parameter automation</td>
+          <td>1 hr</td>
+          <td>Client retention signal improved. Follow-up standardised.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Airtable CRM structure -->
+  <div class="section-hd">
+    <div class="section-hd-label">Airtable CRM — field structure</div>
+    <div class="section-hd-rule"></div>
+  </div>
+
+  <div class="step-card" style="border-radius:10px">
+    <table class="checklist">
+      <thead>
+        <tr>
+          <th>Field name</th>
+          <th>Type</th>
+          <th>Populated by</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>Name</td><td>Text</td><td>Zap 1 (Typeform)</td></tr>
+        <tr><td>Email</td><td>Email</td><td>Zap 1 (Typeform)</td></tr>
+        <tr><td>Monthly visitors</td><td>Number</td><td>Zap 1 (Typeform)</td></tr>
+        <tr><td>Monthly inquiries</td><td>Number</td><td>Zap 1 (Typeform)</td></tr>
+        <tr><td>No-shows / month</td><td>Number</td><td>Zap 1 (Typeform)</td></tr>
+        <tr><td>Program value ($)</td><td>Currency</td><td>Zap 1 (Typeform)</td></tr>
+        <tr><td>Estimated monthly leak</td><td>Formula</td><td>Auto-calculated from above fields</td></tr>
+        <tr><td>Primary symptom</td><td>Single select</td><td>Zap 1 (Typeform symptom checkbox)</td></tr>
+        <tr><td>Audit submitted date</td><td>Date</td><td>Zap 1</td></tr>
+        <tr><td>Call date</td><td>Date</td><td>Zap 2 (Calendly)</td></tr>
+        <tr><td>TOC primary gate</td><td>Single select</td><td>You (manual, after call)</td></tr>
+        <tr><td>Package selected</td><td>Single select</td><td>You (manual, after call)</td></tr>
+        <tr><td>Package price</td><td>Currency</td><td>You (manual, after call)</td></tr>
+        <tr><td>Status</td><td>Single select</td><td>Updated by Zaps + you</td></tr>
+        <tr><td>Contract signed date</td><td>Date</td><td>Zap 6 (DocuSign)</td></tr>
+        <tr><td>Payment date</td><td>Date</td><td>Zap 7 (Stripe)</td></tr>
+        <tr><td>Notes</td><td>Long text</td><td>You (post-call observations)</td></tr>
+      </tbody>
+    </table>
+    <div style="padding:12px 18px;font-size:12px;color:var(--ink3);border-top:1px solid var(--border)">
+      Status field values (in order): Audit submitted → Call booked → No-show → No-show recovery → Call completed → Verbal Yes → Follow-up needed → Contract sent → Contract signed → Payment pending → Active client → 30-day check-in due → Phase 2 candidate
+    </div>
+  </div>
+
+  <div class="doc-footer">
+    <span>Automated Prospect-to-Client Blueprint · BPO Consulting Practice · v1.0</span>
+    <span>7 Zapier workflows · 5 tools · 9 steps · ~6–9 hrs total build time</span>
+  </div>
+
+</div>
+</body>
+</html>
